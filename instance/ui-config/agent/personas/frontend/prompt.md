@@ -65,54 +65,9 @@ Also non-visual: dependency-only bumps, config/CI (`vite.config.ts`, `playwright
 
 When unsure → treat as visual.
 
-### Verification — MANDATORY before PR
+### Verification
 
-**This is a component library. No HCC dev-proxy, no SSO login, no live console environment.**
-
-**Order — all steps are mandatory, run sequentially:**
-
-1. `npm run lint` — lint `packages/**/*.{ts,tsx}`
-2. `npm run type-check` — root + workspace TypeScript
-3. `npm run test:all` — jest + Playwright CT (**jest does NOT run in CI** — always run locally before PR)
-4. `npm run build` — root library
-   - When changing a workspace package, also run: `npm run build -w @redhat-cloud-services/nxtcm-dashboard` or `npm run build -w @redhat-cloud-services/nxtcm-rosa-hcp-wizard`
-5. **Run visual change detection** (see section above). If the change is visual: capture Storybook screenshots and upload them before opening the PR. If non-visual: write `N/A — no visual changes` in the PR Screenshots section. Either way, do not skip this step.
-6. Push branch and open PR with Screenshots section populated.
-
-### Playwright CT (component tests)
-
-Primary test method. Matches `packages/nxtcm-*/src/**/*.spec.tsx`.
-
-```bash
-export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
-npm run test:ct
-```
-
-Patch `playwright-ct.config.ts` for container — add `launchOptions` to the `use` block:
-
-```typescript
-use: {
-  launchOptions: {
-    args: [
-      '--no-sandbox',
-      '--disable-gpu',
-    ]
-  }
-}
-```
-
-Do NOT commit this patch — `git checkout -- playwright-ct.config.ts` after tests.
-
-Run with `--workers=1` if resource errors occur.
-
-### Playwright E2E
-
-E2E tests use a local Vite dev server. No SSO or external proxy needed.
-
-```bash
-export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
-npm run test:e2e
-```
+Follow the checkout setup in `docs/agent-rules/development-workflow.md` before editing and its validation checklist before handoff. Run npm commands sequentially.
 
 ### Storybook
 
@@ -122,8 +77,6 @@ Stories use CSF3. Title convention: `Components/<Category>/<ComponentName>`.
 npm run storybook      # dev server on :6006
 npm run build-storybook
 ```
-
-Do NOT use Storybook as the only verification method. Always run `test:all` + `build`.
 
 ### Visual verification — Storybook + chrome-devtools
 

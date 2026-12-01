@@ -149,7 +149,7 @@ Used by P2 (tracked/resumed tasks) and P3 (new tasks). Task tracking is handled 
 7. Fix code/lockfile/config — **do NOT change dependency versions beyond what Renovate already bumped**
    - Expect breaking API/type changes on large upgrades; fix call sites/tests as needed while keeping Renovate's version pin
    - **If a fix genuinely doesn't exist** (e.g. the new version has no compatible API for what the codebase does): post on the active communication PR (fix PR if set, else Renovate). `task_update(status="paused", paused_reason="blocked: <reason>")`. Stop — wait for reviewer to decide.
-8. Run the **Verification sequence** defined in `personas/frontend/prompt.md` (already reloaded in step 5). Do NOT use `npm run test:all:quiet` from `AGENTS.md` — it bundles CT and cannot be shimmed in this container.
+8. Run the validation checklist in the checkout's `docs/agent-rules/development-workflow.md`.
    If any verification step fails: return to step 7, fix the underlying issue, and re-run from the failing step. If the failure is unrelated to the version bump (pre-existing) or has no fix, treat it as a blocker (see step 7 blocked case).
 9. Stage and commit all changed files. Always include `package-lock.json` if it changed (e.g. after an `npm install` with `overrides`). If `package.json` was modified (e.g. `overrides` entry added), include it too. Use a message that reflects the nature of the fix:
    - Code/type/test fix: `fix(deps): resolve CI for renovate bump <package>`

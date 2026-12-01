@@ -2,7 +2,7 @@
 
 ## Native roles
 
-The `console-next-coordinator` owns the Jira sprint workflow. Delegate scoped local `nxtcm-components` work to the native `frontend` subagent. When the shared workflow says to load or reload a frontend persona, use `.opencode/agents/frontend.md` instead of `personas/frontend/prompt.md`. Its verification and Storybook sections override the shared workflow's generic UI verification, including for review feedback on an existing PR.
+The `console-next-coordinator` owns the Jira sprint workflow. Delegate scoped local `nxtcm-components` work to the native `frontend` subagent. When the shared workflow says to load or reload a frontend persona, use `.opencode/agents/frontend.md` instead of `personas/frontend/prompt.md`. Its Storybook instructions override the shared workflow's generic UI verification, including for review feedback on an existing PR.
 
 The coordinator owns ticket claims, Jira/task updates, integration, commit/push, PR lifecycle, and completion. The frontend subagent cannot delegate; it returns changed paths, actual check results, screenshot paths and any blockers. Native agents share the runner filesystem and tools; delegation does not isolate them.
 
@@ -16,6 +16,6 @@ After every branch checkout or switch, run `npm ci` from the repository root und
 
 ## Verification and publication
 
-OpenCode does not run LSP. Use the repository's own lint, `npm run type-check`, test, and build scripts for verification before committing. Do not substitute standalone `npx` invocations or claim that LSP diagnostics ran. Follow the frontend agent's full verification order and report real results, including failures or skips.
+Follow the checkout's `docs/agent-rules/development-workflow.md` before committing. Report actual check results, including failures or skips. OpenCode does not run LSP.
 
 For visual changes, capture before/after Storybook screenshots using `chrome-devtools`. Before opening the PR, upload the images via the supplied `gh-release-upload` helper, never `gh release upload`, and put the returned links in the PR's Screenshots section. Use the same capture and upload flow when a reviewer requests screenshots; share the links in the PR comment. Follow the frontend agent's explicit N/A cases; do not use N/A to hide failed verification or screenshot uploads.
