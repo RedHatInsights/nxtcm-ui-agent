@@ -8,7 +8,9 @@ image:
   tag: latest
 env:
   BOT_INSTANCE_ID: Řehoř Dep Master
+  BOT_LABEL: hcc-ai-nxtcm-renovate
   BOT_CONFIG_PATH: instance/renovate-config
+  BOT_EXECUTION_ENGINE: coordinator
 preflights:
   - renovate-discover
   - renovate-pr-status
