@@ -25,21 +25,9 @@ This npm workspaces monorepo is a shared React 18, TypeScript 5, PatternFly 6 co
 - Workspace aliases include `@/` → `src/`, `@patternfly-labs/react-form-wizard` → `packages/react-form-wizard/src`, and each `@redhat-cloud-services/nxtcm-*` → its workspace's `src/`. Check `tsconfig.json`, `vite.config.ts`, `playwright-ct.config.ts`, `.storybook/main.ts`, and the `@/` Jest mapping before changing imports.
 - Expect breaking API/type changes on large upgrades; fix call sites and tests while keeping Renovate's version pin.
 
-### Verification — before handoff to the coordinator
+### Verification
 
-OpenCode does not run LSP. Check `package.json` and use only npm scripts. Never run npm commands in parallel or call `npx jest`, `npx eslint`, or `npx tsc` directly. Use the built-in type-check script, not LSP. Run in order, using Node 24 and a successful install on the current checkout:
-
-1. `npm run lint` — covers `packages/**/*.{ts,tsx}`.
-2. `npm run type-check` — root and workspace TypeScript.
-3. `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npm run test:all:quiet` — Jest, custom ESLint rule tests, and Playwright CT with the quiet line reporter. Jest does not run in CI, so always run this locally before handoff.
-4. `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npm run test:e2e` — Playwright E2E, run separately from `test:all:quiet`; it uses a local Vite dev server and needs no SSO or external proxy.
-5. `npm run build` — builds both workspace packages.
-
-For a standalone CT iteration, use `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npm run test:ct`; tests match `packages/nxtcm-*/src/**/*.spec.tsx`. Use `--workers=1` on browser resource errors.
-
-#### Playwright container shim
-
-CT and E2E crash in the container without `--no-sandbox`. Before the first Playwright run, temporarily add `launchOptions: { args: ['--no-sandbox', '--disable-gpu'] }` to `use` in `playwright-ct.config.ts`, and restore the file before handoff. Preserve any real config changes the Renovate bump introduced via a patch file: save `git diff -- playwright-ct.config.ts > /tmp/pw-real.patch`, clean the file, apply the shim, run the tests, then `git checkout -- playwright-ct.config.ts && git apply /tmp/pw-real.patch 2>/dev/null || true && rm -f /tmp/pw-real.patch`. When Renovate bumps `@playwright/test`, run `align-playwright-browsers . || true` first so the installed Chromium matches the expected version.
+Follow the checkout setup in `docs/agent-rules/development-workflow.md` before editing and its validation checklist before handoff. Run npm commands sequentially.
 
 ### Return contract
 

@@ -54,75 +54,9 @@ ComponentName/
 
 Configured in: `tsconfig.json`, `vite.config.ts`, `playwright-ct.config.ts`, `.storybook/main.ts`, `jest.config.js` (`@/` only).
 
-### Verification — MANDATORY before push
+### Verification
 
-**This is a component library. No dev proxy, no SSO login, no live console environment.**
-
-Run sequentially from repo root — **never in parallel**:
-
-1. `npm run lint` — lint `packages/**/*.{ts,tsx}`
-2. `npm run type-check` — root + workspace TypeScript
-3. `npm run test` — jest only (**jest does NOT run in CI** — always run locally before push)
-4. `npm run test:eslint-rules` — custom ESLint rule tests (node --test)
-5. Playwright CT — **always run via the shim sequence below**, never via `npm run test:all` directly (test:all bundles CT and will crash in a container without the shim applied first)
-6. `npm run build` — builds both workspace packages (`nxtcm-dashboard` and `nxtcm-rosa-hcp-wizard`). No separate root build needed.
-
-### Playwright CT (component tests)
-
-Primary test method. Matches `src/**/*.spec.tsx` and `packages/nxtcm-*/src/**/*.spec.tsx`.
-
-```bash
-export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
-npm run test:ct
-```
-
-**Container runs (e.g. renovate-fix agent): always use the shim sequence below instead — bare `npm run test:ct` will crash without `--no-sandbox`.**
-Add `launchOptions` to the `use` block in `playwright-ct.config.ts`:
-
-```typescript
-use: {
-  launchOptions: {
-    args: [
-      '--no-sandbox',
-      '--disable-gpu',
-    ],
-  },
-}
-```
-
-Do NOT commit this shim. Use a patch file to preserve any real config changes the
-Renovate bump may have introduced (avoids stash-collision bugs):
-
-```bash
-export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
-# Align the installed Chromium to the version this repo's Playwright expects
-# (required when Renovate bumps @playwright/test — avoids runtime download)
-align-playwright-browsers . || true
-
-# Save real config changes (if any) to a patch, then clean the file
-git diff -- playwright-ct.config.ts > /tmp/pw-real.patch
-git checkout -- playwright-ct.config.ts
-
-# Edit playwright-ct.config.ts: add the launchOptions block (shown above) to the `use:` section
-# Result: use: { launchOptions: { args: ['--no-sandbox', '--disable-gpu'] }, ...existing... }
-npm run test:ct
-
-# Remove shim, re-apply real changes (no-op if patch is empty)
-git checkout -- playwright-ct.config.ts
-git apply /tmp/pw-real.patch 2>/dev/null || true
-rm -f /tmp/pw-real.patch
-```
-
-Run with `--workers=1` if browser resource errors occur (`npm run test:ct -- --workers=1`).
-
-### Playwright E2E
-
-E2E tests use a local Vite dev server. No SSO or external proxy needed.
-
-```bash
-export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
-npm run test:e2e
-```
+Follow the checkout setup in `docs/agent-rules/development-workflow.md` before editing and its validation checklist before handoff. Run npm commands sequentially.
 
 ### Storybook
 
@@ -132,8 +66,6 @@ Stories use CSF3. Title convention: `Components/<Category>/<ComponentName>`.
 npm run storybook      # dev server on :6006
 npm run build-storybook
 ```
-
-Do NOT use Storybook as the only verification method. Always run the full verification sequence (lint → type-check → jest → CT via shim → build).
 
 ### Coding standards
 
