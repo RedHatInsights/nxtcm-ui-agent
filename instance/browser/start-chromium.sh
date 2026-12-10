@@ -25,9 +25,20 @@ devtools_ready() {
         jq -e '.webSocketDebuggerUrl | startswith("ws://127.0.0.1:9222/devtools/browser/")' >/dev/null
 }
 
-if devtools_ready; then exit 0; fi
+check_renderer() {
+    timeout 10s node "$browser_root/check-devtools.cjs"
+}
 
-chrome=$(readlink -f "$browser_root/chrome")
+if devtools_ready; then
+    check_renderer
+    exit 0
+fi
+
+chrome="$browser_root/chrome"
+if [[ ! -x "$chrome" ]]; then
+    echo "DevTools Chromium executable is unavailable: $chrome" >&2
+    exit 1
+fi
 profile=$(mktemp -d)
 echo "Starting DevTools with $chrome"
 "$chrome" --headless --no-sandbox --disable-dev-shm-usage \
@@ -38,15 +49,19 @@ echo "Starting DevTools with $chrome"
 pid=$!
 for ((attempt = 0; attempt < 30; attempt++)); do
     if ! kill -0 "$pid" 2>/dev/null; then
-        echo "WARNING: DevTools Chromium exited before port 9222 was ready ($chrome). See Chromium stderr above. Continuing without DevTools." >&2
-        exit 0
+        echo "DevTools Chromium exited before port 9222 was ready ($chrome)." >&2
+        exit 1
     fi
     if devtools_ready; then
-        echo "DevTools is ready on 127.0.0.1:9222"
-        exit 0
+        if check_renderer; then
+            echo "DevTools captured a page on 127.0.0.1:9222"
+            exit 0
+        fi
+        kill "$pid" 2>/dev/null || true
+        exit 1
     fi
     sleep 1
 done
 kill "$pid" 2>/dev/null || true
-echo "WARNING: Timed out waiting for DevTools at 127.0.0.1:9222 ($chrome). See Chromium stderr above. Continuing without DevTools." >&2
-exit 0
+echo "Timed out waiting for DevTools at 127.0.0.1:9222 ($chrome)." >&2
+exit 1
