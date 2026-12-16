@@ -23,6 +23,7 @@ for executable in "$chrome" "$headless_shell"; do
 done
 ln -s "$chrome" "$browser_root/chrome"
 install -m 644 instance/browser/check-devtools.cjs "$browser_root/check-devtools.cjs"
+install -m 755 instance/browser/run-playwright-suite.sh "$browser_root/run-playwright-suite.sh"
 
 # Resolve the writable cache when the entrypoint sources the preset's profile.
 echo 'export PLAYWRIGHT_BROWSERS_PATH="${XDG_CACHE_HOME:-$HOME/.cache}/ms-playwright"' >> /etc/profile.d/browser-env.sh

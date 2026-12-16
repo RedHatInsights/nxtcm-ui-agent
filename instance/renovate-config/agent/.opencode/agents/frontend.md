@@ -29,6 +29,14 @@ This npm workspaces monorepo is a shared React 18, TypeScript 5, PatternFly 6 co
 
 Follow the checkout setup in `docs/agent-rules/development-workflow.md` before editing and its validation checklist before handoff. Run npm commands sequentially.
 
+Run Playwright suites through `bash /opt/rehor/nxtcm-playwright/run-playwright-suite.sh` from the repository root, never with bare `npm run test:all:quiet`, `npm run test:e2e`, or `npm run test:ct`. The runner denies signals to process groups, so Playwright cannot stop the Vite server it starts and hangs after the last test. The script starts that server first, runs the npm script, and stops the server by PID:
+
+- `bash /opt/rehor/nxtcm-playwright/run-playwright-suite.sh ct` runs `npm run test:all:quiet` (unit, lint-rule, and component tests).
+- `bash /opt/rehor/nxtcm-playwright/run-playwright-suite.sh e2e` runs `npm run test:e2e`.
+- `bash /opt/rehor/nxtcm-playwright/run-playwright-suite.sh ct test:ct -- <spec paths or Playwright args>` runs targeted component tests.
+
+The script exits with the npm script's exit code, and that code is the checklist result for the step. It is a normal run, not an assisted or qualified one, so do not kill Playwright or Vite processes yourself. Allow at least 20 minutes for `ct` and 15 for `e2e`. If the script reports that a port is already serving, stop the task-owned server by its PID and rerun.
+
 ### Return contract
 
 Do not delegate, make task-tool calls, update task status, comment on PRs, commit, push, or create/close PRs. Return changed paths, an implementation summary, the exact commands and their results, skipped checks with reasons, and blockers. If a fix genuinely does not exist (no compatible API in the bumped version), say so with the specific failure — the coordinator decides how to pause or escalate.
