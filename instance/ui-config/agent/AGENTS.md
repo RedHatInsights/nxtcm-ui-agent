@@ -16,6 +16,8 @@ After every branch checkout or switch, run `npm ci` from the repository root und
 
 ## Verification and publication
 
-Follow the checkout's `docs/agent-rules/development-workflow.md` before committing. Report actual check results, including failures or skips. OpenCode does not run LSP.
+Follow the checkout's `docs/agent-rules/development-workflow.md` before committing. Run its Playwright steps through `/opt/rehor/nxtcm-playwright/run-playwright-suite.sh` as the frontend agent describes; those exit codes are the checklist results. Report actual check results, including failures or skips. OpenCode does not run LSP.
+
+Push reviewed work to `bot/<KEY>` after implementation and before every cycle ends, even when verification or screenshots are still blocked. The coordinator instructions define the order.
 
 For visual changes, capture before/after Storybook screenshots using `chrome-devtools`. Before opening the PR, upload the images via the supplied `gh-release-upload` helper, never `gh release upload`, and put the returned links in the PR's Screenshots section. Use the same capture and upload flow when a reviewer requests screenshots; share the links in the PR comment. Follow the frontend agent's explicit N/A cases; do not use N/A to hide failed verification or screenshot uploads.
